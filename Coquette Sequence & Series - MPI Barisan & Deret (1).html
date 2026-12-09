@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coquette Sequence & Series: Barisan & Deret</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (elegan coquette) & Plus Jakarta Sans (bersih & jelas untuk rumus) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-blush: #FFF5F8;
+      --bg-cream: #FFFBF7;
+      --rose-pastel: #F8BBD0;
+      --rose-accent: #E96B96;
+      --rose-deep: #B8426D;
+      --pearl-white: #FFFFFF;
+      --text-cocoa: #4A2C38;
+      --text-soft: #7E5A68;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-blush);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(248, 187, 208, 0.42) 0%, transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(255, 224, 233, 0.55) 0%, transparent 40%),
+        radial-gradient(circle at 82% 18%, rgba(254, 243, 199, 0.45) 0%, transparent 30%);
+      color: var(--text-cocoa);
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .font-coquette {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Pola Mutiara Halus */
+    .pearl-dots {
+      background-image: radial-gradient(#F4A6C1 1.4px, transparent 1.4px);
+      background-size: 20px 20px;
+    }
+
+    /* Efek Renda & Mutiara pada Kartu */
+    .coquette-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #F6C5D7;
+      box-shadow:
+        0 8px 24px -6px rgba(216, 112, 147, 0.16),
+        inset 0 0 0 3px #FFF8FA;
+    }
+
+    .lace-divider {
+      border-bottom: 2px dashed #F4B8CE;
+    }
+
+    /* Animasi Pita & Kilau */
+    @keyframes ribbonFloat {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+
+    @keyframes sparklePulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    @keyframes gentlePop {
+      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes petalFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+    }
+
+    .animate-ribbon {
+      animation: ribbonFloat 3.6s ease-in-out infinite;
+    }
+
+    .animate-sparkle {
+      animation: sparklePulse 2.4s ease-in-out infinite;
+    }
+
+    .animate-pop {
+      animation: gentlePop 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Tombol Satin Coquette */
+    .btn-coquette {
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 0 rgba(184, 66, 109, 0.18);
+      user-select: none;
+    }
+    .btn-coquette:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(184, 66, 109, 0.2);
+    }
+    .btn-coquette:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(184, 66, 109, 0.16);
+    }
+
+    /* Scrollbar Estetik */
+    .custom-scroll {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #F4A6C1 transparent;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: #F4A6C1;
+      border-radius: 999px;
+    }
+
+    /* Shell Utama & Adaptasi Portrait vs Landscape */
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0.6rem 0.85rem;
+      gap: 0.55rem;
+    }
+
+    #main-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* MODE PORTRAIT (HP Vertikal: 1 Kolom Ringkas) */
+    @media (orientation: portrait) {
+      .stage-layout {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        gap: 0.6rem;
+      }
+      .mascot-card {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.6rem 0.85rem;
+      }
+      .ribbon-emblem-box {
+        width: 72px;
+        height: 72px;
+        flex-shrink: 0;
+      }
+      .content-card {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+    }
+
+    /* MODE LANDSCAPE (HP Horizontal / Tablet / Laptop: 2 Kolom Otomatis) */
+    @media (orientation: landscape) {
+      #app-shell {
+        padding: 0.55rem 1.1rem;
+        gap: 0.5rem;
+      }
+      .stage-layout {
+        display: grid;
+        grid-template-columns: minmax(250px, 31%) 1fr;
+        height: 100%;
+        gap: 0.9rem;
+        align-items: stretch;
+      }
+      .mascot-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 1rem;
+        gap: 0.75rem;
+      }
+      .ribbon-emblem-box {
+        width: clamp(105px, 18vh, 150px);
+        height: clamp(105px, 18vh, 150px);
+      }
+      .content-card {
+        min-height: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+    }
+
+    .petal-particle {
+      position: fixed;
+      top: -24px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: petalFall 2.5s linear forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Layer Partikel Kelopak & Toast Notifikasi -->
+  <div id="confetti-layer"></div>
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 scale-90">
+    <div class="bg-white/95 border-2 border-pink-300 text-rose-700 font-bold px-4 py-1.5 rounded-full shadow-lg text-xs sm:text-sm flex items-center gap-2">
+      <span>🎀</span><span id="toast-text">Manis sekali!</span>
+    </div>
+  </div>
+
+  <div id="app-shell">
+    <!-- TOP HUD BAR: Judul, Nyawa Hati/Pita, Ribbon Points, & Mute/Unmute -->
+    <header class="coquette-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+      <button onclick="goToScreen('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-pink-300 via-rose-400 to-pink-500 flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition">
+          <span class="text-lg">🎀</span>
+        </div>
+        <div>
+          <div class="font-coquette font-bold text-sm sm:text-base leading-tight text-rose-700">Coquette Sequence & Series</div>
+          <div class="text-[11px] font-semibold text-rose-400 hidden sm:block">Barisan & Deret • Matematika Wajib</div>
+        </div>
+      </button>
+
+      <!-- Indikator Nyawa, Ribbon Points & Suara -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Nyawa Hati -->
+        <div class="bg-rose-50/90 border border-rose-200 rounded-xl px-2.5 py-1 flex items-center gap-1" title="Ribbon Hearts (Nyawa)">
+          <div id="hearts-display" class="flex items-center gap-0.5 text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Ribbon Points -->
+        <div class="bg-amber-50/90 border border-amber-200 rounded-xl px-2.5 py-1 flex items-center gap-1.5" title="Ribbon Points">
+          <span class="text-xs sm:text-sm">🎀</span>
+          <span id="score-display" class="font-bold text-rose-700 text-xs sm:text-sm">0</span>
+        </div>
+
+        <!-- Tombol Mute/Unmute Chimes -->
+        <button onclick="toggleSound()" class="btn-coquette bg-pink-100 hover:bg-pink-200 text-rose-700 w-9 h-9 rounded-xl flex items-center justify-center border border-pink-200" title="Suara Chime Lembut">
+          <span id="sound-icon" class="text-base">🔔</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN STAGE -->
+    <main id="main-stage"></main>
+
+    <!-- BOTTOM NAVIGATION BAR (4 Pos + Beranda) -->
+    <nav class="coquette-card rounded-2xl p-1.5 shrink-0">
+      <div class="grid grid-cols-5 gap-1 sm:gap-2">
+        <button onclick="goToScreen('home')" id="nav-home" class="nav-btn py-1.5 px-1 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-bold transition">
+          <span class="text-sm sm:text-base">🪞</span>
+          <span>Beranda</span>
+        </button>
+        <button onclick="goToScreen('pos1')" id="nav-pos1" class="nav-btn py-1.5 px-1 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-bold transition">
+          <span class="text-sm sm:text-base">🎯</span>
+          <span>1. Tujuan</span>
+        </button>
+        <button onclick="goToScreen('pos2')" id="nav-pos2" class="nav-btn py-1.5 px-1 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-bold transition">
+          <span class="text-sm sm:text-base">📖</span>
+          <span>2. Materi</span>
+        </button>
+        <button onclick="goToScreen('pos3')" id="nav-pos3" class="nav-btn py-1.5 px-1 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-bold transition">
+          <span class="text-sm sm:text-base">✨</span>
+          <span>3. 5 Latsol</span>
+        </button>
+        <button onclick="goToScreen('pos4')" id="nav-pos4" class="nav-btn py-1.5 px-1 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-bold transition">
+          <span class="text-sm sm:text-base">💌</span>
+          <span>4. Refleksi</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE APLIKASI & BANK 5 LATIHAN SOAL BARISAN & DERET
+    // =========================================================================
+    const state = {
+      screen: 'home',         // 'home' | 'pos1' | 'pos2' | 'pos3' | 'pos4'
+      lives: 5,
+      maxLives: 5,
+      score: 0,
+      soundOn: true,
+      // Pos 2 (Materi & Contoh Soal)
+      materiTab: 'aritmetika', // 'aritmetika' | 'geometri' | 'contoh'
+      contoh1Step: 0,
+      contoh2Step: 0,
+      // Pos 3 (5 Latihan Soal)
+      quizIndex: 0,
+      quizAnswers: [null, null, null, null, null],
+      quizLocked: [false, false, false, false, false],
+      quizBadgeState: 'neutral', // 'neutral' | 'correct' | 'wrong'
+      // Pos 4 (Refleksi Pembelajaran)
+      reflectionMood: 'master',
+      refEasy: '',
+      refHard: '',
+      refGoal: '',
+      reflectionDone: false
+    };
+
+    const quizQuestions = [
+      {
+        id: 1,
+        category: "Barisan Aritmetika",
+        question: "Suku ke-20 dari barisan aritmetika 3, 7, 11, 15, ... adalah ...",
+        options: ["75", "79", "83", "87"],
+        correct: 1,
+        explanation: "Diketahui suku pertama a = 3 dan beda b = 7 − 3 = 4. Menggunakan rumus Uₙ = a + (n − 1)b, diperoleh U₂₀ = 3 + (20 − 1)(4) = 3 + 19(4) = 3 + 76 = 79."
+      },
+      {
+        id: 2,
+        category: "Deret Aritmetika",
+        question: "Diketahui suku ke-3 dan suku ke-7 barisan aritmetika berturut-turut adalah 11 dan 27. Jumlah 12 suku pertama deret tersebut adalah ...",
+        options: ["288", "300", "312", "324"],
+        correct: 1,
+        explanation: "Beda b = (U₇ − U₃) / (7 − 3) = (27 − 11) / 4 = 16 / 4 = 4. Dari U₃ = a + 2b → 11 = a + 8 → a = 3. Maka S₁₂ = 12/2 · (2(3) + (12 − 1)(4)) = 6 · (6 + 44) = 6 · 50 = 300."
+      },
+      {
+        id: 3,
+        category: "Barisan Geometri",
+        question: "Suku ke-6 dari barisan geometri 2, 6, 18, 54, ... adalah ...",
+        options: ["162", "324", "486", "729"],
+        correct: 2,
+        explanation: "Diketahui suku pertama a = 2 dan rasio r = 6 / 2 = 3. Menggunakan rumus Uₙ = a · rⁿ⁻¹, diperoleh U₆ = 2 · 3⁶⁻¹ = 2 · 3⁵ = 2 · 243 = 486."
+      },
+      {
+        id: 4,
+        category: "Deret Geometri Tak Hingga",
+        question: "Jumlah tak hingga dari deret geometri 24 + 12 + 6 + 3 + ... adalah ...",
+        options: ["36", "42", "48", "54"],
+        correct: 2,
+        explanation: "Diketahui a = 24 dan rasio r = 12 / 24 = ½ (konvergen karena −1 < r < 1). Menggunakan rumus S∞ = a / (1 − r) = 24 / (1 − ½) = 24 / (½) = 48."
+      },
+      {
+        id: 5,
+        category: "Aplikasi Deret Aritmetika",
+        question: "Di sebuah gedung pertunjukan, baris paling depan memiliki 15 kursi dan setiap baris berikutnya bertambah 3 kursi. Jika terdapat 10 baris kursi, total seluruh kursi adalah ...",
+        options: ["270", "285", "300", "315"],
+        correct: 1,
+        explanation: "Diketahui a = 15, b = 3, dan n = 10. Total seluruh kursi adalah S₁₀ = 10/2 · (2(15) + (10 − 1)(3)) = 5 · (30 + 27) = 5 · 57 = 285 kursi."
+      }
+    ];
+
+    // =========================================================================
+    // 2. WEB AUDIO API: EFEK SUARA LONCENG / CHIMES LEMBUT COQUETTE
+    // =========================================================================
+    let audioCtx = null;
+
+    function playChime(type) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+
+        if (type === 'sparkle') {
+          // Chime lembut berkelip (A5 -> E6)
+          [880, 1318.51].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.001, now + i * 0.08);
+            gain.gain.linearRampToValueAtTime(0.12, now + i * 0.08 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.08 + 0.45);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.46);
+          });
+        } else if (type === 'correct') {
+          // Arpeggio harpa manis (C5 - E5 - G5 - B5 - C6)
+          const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.001, now + i * 0.07);
+            gain.gain.linearRampToValueAtTime(0.14, now + i * 0.07 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.07 + 0.48);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.5);
+          });
+        } else if (type === 'wrong') {
+          // Nada lembut turun (E4 -> C4)
+          [329.63, 261.63].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.12);
+            gain.gain.setValueAtTime(0.11, now + i * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.12);
+            osc.stop(now + i * 0.12 + 0.36);
+          });
+        } else {
+          // Klik mutiara halus
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(740, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.06);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (err) {
+        // Abaikan jika audio dibatasi browser
+      }
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('sound-icon').textContent = state.soundOn ? '🔔' : '🔕';
+      if (state.soundOn) {
+        playChime('sparkle');
+        showToast('Suara chime coquette aktif ✨');
+      } else {
+        showToast('Suara chime dimatikan');
+      }
+    }
+
+    // =========================================================================
+    // 3. SVG ORNAMEN COQUETTE (PITA SATIN, MUTIARA, CAMEO & KILAU BINTANG)
+    // =========================================================================
+    function getCoquetteEmblemSVG(theme = 'bow', sizeClass = 'w-full h-full') {
+      const themes = {
+        bow: {
+          ribbonMain: '#F472B6',
+          ribbonLight: '#FBCFE8',
+          ribbonShadow: '#DB2777',
+          frameFill: '#FFF8FB',
+          frameStroke: '#F9A8D4'
+        },
+        pearl: {
+          ribbonMain: '#EC4899',
+          ribbonLight: '#FCE7F3',
+          ribbonShadow: '#BE185D',
+          frameFill: '#FFFDF9',
+          frameStroke: '#F3D1DC'
+        },
+        celebrate: {
+          ribbonMain: '#F59E0B',
+          ribbonLight: '#FEF3C7',
+          ribbonShadow: '#D97706',
+          frameFill: '#FFFBEB',
+          frameStroke: '#FCD34D'
+        },
+        blush: {
+          ribbonMain: '#FB7185',
+          ribbonLight: '#FFE4E6',
+          ribbonShadow: '#E11D48',
+          frameFill: '#FFF1F2',
+          frameStroke: '#FDA4AF'
+        }
+      };
+
+      const t = themes[theme] || themes.bow;
+
+      return `
+        <svg viewBox="0 0 200 200" class="${sizeClass} select-none drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+          <!-- Lingkaran Renda Luar -->
+          <circle cx="100" cy="105" r="76" fill="${t.frameFill}" stroke="${t.frameStroke}" stroke-width="4" stroke-dasharray="7 5" />
+          <circle cx="100" cy="105" r="66" fill="#FFFFFF" stroke="${t.ribbonMain}" stroke-width="2.5" />
+
+          <!-- Untaian Mutiara Melingkar -->
+          <g fill="#FFFDF9" stroke="#E5B8C7" stroke-width="1.5">
+            <circle cx="100" cy="39" r="4.5" />
+            <circle cx="122" cy="43" r="4" />
+            <circle cx="141" cy="54" r="4" />
+            <circle cx="155" cy="71" r="4" />
+            <circle cx="163" cy="92" r="4" />
+            <circle cx="163" cy="116" r="4" />
+            <circle cx="155" cy="137" r="4" />
+            <circle cx="141" cy="154" r="4" />
+            <circle cx="122" cy="165" r="4" />
+            <circle cx="100" cy="169" r="4.5" />
+            <circle cx="78" cy="165" r="4" />
+            <circle cx="59" cy="154" r="4" />
+            <circle cx="45" cy="137" r="4" />
+            <circle cx="37" cy="116" r="4" />
+            <circle cx="37" cy="92" r="4" />
+            <circle cx="45" cy="71" r="4" />
+            <circle cx="59" cy="54" r="4" />
+            <circle cx="78" cy="43" r="4" />
+          </g>
+
+          <!-- Pita Satin Coquette Utama -->
+          <!-- Ekor Pita Kiri & Kanan -->
+          <path d="M92,106 L58,154 L75,148 L84,162 L98,112 Z" fill="${t.ribbonMain}" stroke="${t.ribbonShadow}" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M108,106 L142,154 L125,148 L116,162 L102,112 Z" fill="${t.ribbonMain}" stroke="${t.ribbonShadow}" stroke-width="2.5" stroke-linejoin="round" />
+
+          <!-- Sayap Pita Kiri -->
+          <path d="M94,98 C65,64 34,74 38,103 C41,126 68,125 94,106 Z" fill="${t.ribbonLight}" stroke="${t.ribbonShadow}" stroke-width="2.8" />
+          <path d="M88,100 C69,82 52,88 54,102 C56,113 71,113 88,104 Z" fill="${t.ribbonMain}" opacity="0.45" />
+
+          <!-- Sayap Pita Kanan -->
+          <path d="M106,98 C135,64 166,74 162,103 C159,126 132,125 106,106 Z" fill="${t.ribbonLight}" stroke="${t.ribbonShadow}" stroke-width="2.8" />
+          <path d="M112,100 C131,82 148,88 146,102 C144,113 129,113 112,104 Z" fill="${t.ribbonMain}" opacity="0.45" />
+
+          <!-- Simpul Tengah Pita + Mutiara -->
+          <rect x="89" y="91" width="22" height="22" rx="8" fill="${t.ribbonMain}" stroke="${t.ribbonShadow}" stroke-width="2.8" />
+          <circle cx="100" cy="102" r="6.5" fill="#FFFDF9" stroke="#E5B8C7" stroke-width="2" />
+
+          <!-- Kilau Bintang Halus -->
+          <path d="M36,42 L39,50 L47,53 L39,56 L36,64 L33,56 L25,53 L33,50 Z" fill="#FBBF24" class="animate-sparkle" />
+          <path d="M166,38 L168,44 L174,46 L168,48 L166,54 L164,48 L158,46 L164,44 Z" fill="#F472B6" class="animate-sparkle" />
+          <circle cx="164" cy="164" r="3" fill="#FBBF24" />
+          <circle cx="34" cy="160" r="3" fill="#F472B6" />
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 4. UTILITAS UI: TOAST, KELOPAK BUNGA/PITA, HUD, & NAVIGASI
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-text');
+      txt.textContent = msg;
+      box.classList.remove('opacity-0', 'scale-90');
+      box.classList.add('opacity-100', 'scale-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.remove('opacity-100', 'scale-100');
+        box.classList.add('opacity-0', 'scale-90');
+      }, 2100);
+    }
+
+    function launchCoquettePetals() {
+      const layer = document.getElementById('confetti-layer');
+      const items = ['🎀', '🌸', '🤍', '✨', '🌷', '💫'];
+      for (let i = 0; i < 22; i++) {
+        const el = document.createElement('div');
+        el.className = 'petal-particle text-lg sm:text-2xl';
+        el.textContent = items[Math.floor(Math.random() * items.length)];
+        el.style.left = Math.random() * 95 + 'vw';
+        el.style.animationDuration = (1.7 + Math.random() * 1.2) + 's';
+        el.style.animationDelay = (Math.random() * 0.25) + 's';
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 3100);
+      }
+    }
+
+    function updateHUD() {
+      const heartsEl = document.getElementById('hearts-display');
+      let heartsHTML = '';
+      for (let i = 0; i < state.maxLives; i++) {
+        heartsHTML += i < state.lives
+          ? `<span class="inline-block transition-transform">🩷</span>`
+          : `<span class="inline-block opacity-30 grayscale">🤍</span>`;
+      }
+      heartsEl.innerHTML = heartsHTML;
+      document.getElementById('score-display').textContent = state.score;
+
+      ['home', 'pos1', 'pos2', 'pos3', 'pos4'].forEach(id => {
+        const btn = document.getElementById('nav-' + id);
+        if (!btn) return;
+        if (state.screen === id) {
+          btn.className = 'nav-btn py-1.5 px-1 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-extrabold bg-gradient-to-r from-pink-400 via-rose-400 to-pink-500 text-white shadow-xs';
+        } else {
+          btn.className = 'nav-btn py-1.5 px-1 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-bold text-rose-700/75 hover:bg-pink-50';
+        }
+      });
+    }
+
+    function goToScreen(screenName) {
+      playChime('click');
+      state.screen = screenName;
+      updateHUD();
+      renderStage();
+    }
+
+    // =========================================================================
+    // 5. RENDER TIAP HALAMAN (HOME, POS 1, POS 2, POS 3, POS 4)
+    // =========================================================================
+    function renderStage() {
+      const stage = document.getElementById('main-stage');
+      if (state.screen === 'home') stage.innerHTML = renderHomeScreen();
+      else if (state.screen === 'pos1') stage.innerHTML = renderPos1Tujuan();
+      else if (state.screen === 'pos2') stage.innerHTML = renderPos2Materi();
+      else if (state.screen === 'pos3') stage.innerHTML = renderPos3Quiz();
+      else if (state.screen === 'pos4') stage.innerHTML = renderPos4Refleksi();
+    }
+
+    // -------------------------------------------------------------------------
+    // HALAMAN AWAL (START SCREEN)
+    // -------------------------------------------------------------------------
+    function renderHomeScreen() {
+      return `
+        <div class="h-full coquette-card rounded-3xl p-4 sm:p-6 pearl-dots flex flex-col justify-between overflow-y-auto custom-scroll animate-pop">
+          <!-- Header Hero Coquette -->
+          <div class="text-center max-w-2xl mx-auto">
+            <div class="inline-flex items-center gap-1.5 bg-pink-100/90 text-rose-700 border border-pink-300 text-[11px] sm:text-xs font-extrabold px-3.5 py-1 rounded-full mb-2 shadow-2xs">
+              <span>✨</span>
+              <span>Media Pembelajaran Interaktif • Matematika Wajib</span>
+              <span>🎀</span>
+            </div>
+            <h1 class="font-coquette text-2xl sm:text-4xl font-bold text-rose-900 leading-tight">
+              Coquette Sequence & Series:
+              <span class="block italic text-pink-600 mt-0.5">Petualangan Barisan & Deret</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-rose-800/80 font-medium mt-1.5 max-w-xl mx-auto">
+              Kuasai pola barisan aritmetika, geometri, hingga deret tak hingga dalam suasana pastel mutiara yang manis & interaktif.
+            </p>
+          </div>
+
+          <!-- Emblem Pita & Mutiara Tengah -->
+          <div class="my-2 flex flex-col items-center justify-center">
+            <button onclick="playChime('sparkle'); launchCoquettePetals(); showToast('Selamat datang di Coquette Sequence & Series! 🎀');" class="w-28 h-28 sm:w-36 sm:h-36 animate-ribbon focus:outline-none" title="Ketuk Pita Mutiara">
+              ${getCoquetteEmblemSVG('bow')}
+            </button>
+            <div class="flex items-center gap-2 text-[11px] font-bold text-rose-500 mt-1">
+              <span>🤍</span>
+              <span>Ketuk pita satin untuk kilau mutiara</span>
+              <span>🤍</span>
+            </div>
+          </div>
+
+          <!-- Tombol Mulai & Peta 4 Pos -->
+          <div class="max-w-3xl mx-auto w-full space-y-3">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+              <button onclick="goToScreen('pos1')" class="btn-coquette w-full sm:w-auto bg-gradient-to-r from-pink-400 via-rose-500 to-pink-500 text-white font-bold text-sm sm:text-base px-8 py-3 rounded-2xl flex items-center justify-center gap-2 border border-pink-300">
+                <span>🎀</span>
+                <span>Mulai Belajar</span>
+                <span>✨</span>
+              </button>
+              <button onclick="resetGame()" class="btn-coquette w-full sm:w-auto bg-amber-50 hover:bg-amber-100 text-rose-700 border border-pink-200 font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl flex items-center justify-center gap-1.5">
+                <span>🕊️</span>
+                <span>Reset Ribbon Points</span>
+              </button>
+            </div>
+
+            <!-- Peta 4 Pos Belajar -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="goToScreen('pos1')" class="bg-rose-50/90 hover:bg-rose-100/80 border border-pink-200 rounded-2xl p-2.5 text-left transition flex items-center gap-2">
+                <span class="text-lg">🎯</span>
+                <div>
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500">Pos 1</div>
+                  <div class="text-xs font-bold text-rose-900">Tujuan Belajar</div>
+                </div>
+              </button>
+              <button onclick="goToScreen('pos2')" class="bg-pink-50/90 hover:bg-pink-100/80 border border-pink-200 rounded-2xl p-2.5 text-left transition flex items-center gap-2">
+                <span class="text-lg">📖</span>
+                <div>
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-pink-600">Pos 2</div>
+                  <div class="text-xs font-bold text-rose-900">Materi & Contoh</div>
+                </div>
+              </button>
+              <button onclick="goToScreen('pos3')" class="bg-amber-50/90 hover:bg-amber-100/80 border border-amber-200 rounded-2xl p-2.5 text-left transition flex items-center gap-2">
+                <span class="text-lg">✨</span>
+                <div>
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600">Pos 3</div>
+                  <div class="text-xs font-bold text-rose-900">5 Latihan Soal</div>
+                </div>
+              </button>
+              <button onclick="goToScreen('pos4')" class="bg-purple-50/80 hover:bg-purple-100/80 border border-purple-200 rounded-2xl p-2.5 text-left transition flex items-center gap-2">
+                <span class="text-lg">💌</span>
+                <div>
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-purple-600">Pos 4</div>
+                  <div class="text-xs font-bold text-rose-900">Refleksi Akhir</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // POS 1: TUJUAN PEMBELAJARAN
+    // -------------------------------------------------------------------------
+    function renderPos1Tujuan() {
+      const goals = [
+        {
+          no: "01",
+          title: "Suku ke-n, Beda, & Rasio Barisan",
+          desc: "Menentukan suku ke-n dan beda/rasio pada barisan aritmetika serta barisan geometri secara tepat."
+        },
+        {
+          no: "02",
+          title: "Jumlah n Suku Pertama & Deret Tak Hingga",
+          desc: "Menghitung jumlah n suku pertama pada deret aritmetika, deret geometri, dan deret geometri tak hingga konvergen."
+        },
+        {
+          no: "03",
+          title: "Pemecahan Masalah Kontekstual",
+          desc: "Menyelesaikan masalah kontekstual sehari-hari yang berkaitan dengan konsep barisan dan deret."
+        },
+        {
+          no: "04",
+          title: "Refleksi Pemahaman Mandiri",
+          desc: "Melakukan refleksi pemahaman belajar secara mandiri untuk mengenali kekuatan dan target latihan berikutnya."
+        }
+      ];
+
+      return `
+        <div class="stage-layout animate-pop">
+          <!-- Kolom Kiri / Atas: Kartu Pemandu Coquette -->
+          <aside class="mascot-card coquette-card bg-gradient-to-br from-pink-50 via-rose-50 to-amber-50/60 rounded-3xl">
+            <div class="ribbon-emblem-box animate-ribbon">
+              ${getCoquetteEmblemSVG('pearl')}
+            </div>
+            <div class="flex-1 min-w-0">
+              <span class="inline-block bg-pink-200/80 text-rose-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1">
+                🎀 Pearl Guide
+              </span>
+              <div class="bg-white/95 border border-pink-200 rounded-2xl p-2.5 sm:p-3 text-xs sm:text-sm font-medium text-rose-900 shadow-2xs">
+                "Selamat datang di Pos Pertama! Mari simak <strong>4 tujuan pembelajaran</strong> yang akan menjadi kompas mutiaramu hari ini."
+              </div>
+            </div>
+          </aside>
+
+          <!-- Kolom Kanan / Bawah: Daftar Tujuan Pembelajaran -->
+          <section class="content-card coquette-card rounded-3xl p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 pb-2.5 lace-divider shrink-0">
+              <div>
+                <span class="text-[11px] font-extrabold text-pink-500 uppercase tracking-wider">Pos 1 • Kompas Belajar</span>
+                <h2 class="font-coquette text-xl sm:text-2xl font-bold text-rose-900">Tujuan Pembelajaran</h2>
+              </div>
+              <span class="text-2xl">🎯</span>
+            </div>
+
+            <div class="custom-scroll flex-1 py-3 space-y-2.5">
+              ${goals.map(g => `
+                <div class="bg-gradient-to-r from-pink-50/90 to-amber-50/50 border border-pink-200 rounded-2xl p-3 flex items-start gap-3 transition hover:border-pink-400">
+                  <div class="w-8 h-8 rounded-full bg-white border-2 border-pink-300 font-coquette font-bold text-sm text-rose-700 flex items-center justify-center shrink-0 shadow-2xs">
+                    ${g.no}
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-sm sm:text-base text-rose-900">${g.title}</h3>
+                    <p class="text-xs sm:text-sm text-rose-800/80 leading-snug mt-0.5">${g.desc}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="pt-2.5 border-t border-pink-100 flex items-center justify-between gap-2 shrink-0">
+              <button onclick="goToScreen('home')" class="btn-coquette bg-pink-50 hover:bg-pink-100 text-rose-700 border border-pink-200 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
+                ← Beranda
+              </button>
+              <button onclick="goToScreen('pos2')" class="btn-coquette bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-xl flex items-center gap-1.5">
+                <span>Lanjut ke Materi</span>
+                <span>📖 →</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // POS 2: RINGKASAN MATERI & CONTOH SOAL BARISAN & DERET
+    // -------------------------------------------------------------------------
+    function setMateriTab(tab) {
+      playChime('click');
+      state.materiTab = tab;
+      renderStage();
+    }
+
+    function advanceContoh(num) {
+      playChime('sparkle');
+      if (num === 1 && state.contoh1Step < 3) state.contoh1Step++;
+      if (num === 2 && state.contoh2Step < 3) state.contoh2Step++;
+      renderStage();
+    }
+
+    function resetContoh(num) {
+      playChime('click');
+      if (num === 1) state.contoh1Step = 0;
+      if (num === 2) state.contoh2Step = 0;
+      renderStage();
+    }
+
+    function renderPos2Materi() {
+      const tabs = [
+        { id: 'aritmetika', label: 'A. Aritmetika', icon: '🌸' },
+        { id: 'geometri', label: 'B. Geometri & Tak Hingga', icon: '🎀' },
+        { id: 'contoh', label: 'C. Contoh Soal', icon: '💡' }
+      ];
+
+      let bodyHTML = '';
+
+      if (state.materiTab === 'aritmetika') {
+        bodyHTML = `
+          <div class="space-y-3">
+            <div class="bg-pink-50/90 border border-pink-200 rounded-2xl p-3.5">
+              <div class="text-xs font-extrabold text-rose-600 uppercase tracking-wide mb-1">A. Barisan & Deret Aritmetika</div>
+              <p class="text-xs sm:text-sm text-rose-900/85 leading-relaxed">
+                Barisan aritmetika adalah barisan bilangan dengan selisih (<strong>beda</strong>) antara dua suku berurutan yang selalu tetap.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="bg-white border-2 border-pink-200 rounded-2xl p-3 shadow-2xs">
+                <div class="text-[11px] font-extrabold text-pink-600 uppercase">1. Beda Barisan (b)</div>
+                <div class="my-1.5 bg-pink-50 rounded-xl py-2 px-3 text-center font-bold text-sm sm:text-base text-rose-900 border border-pink-200">
+                  b = Uₙ − Uₙ₋₁
+                </div>
+                <p class="text-[11px] text-rose-700/80">Contoh: pada barisan 4, 9, 14, ... maka b = 9 − 4 = 5.</p>
+              </div>
+
+              <div class="bg-white border-2 border-pink-200 rounded-2xl p-3 shadow-2xs">
+                <div class="text-[11px] font-extrabold text-pink-600 uppercase">2. Suku ke-n (Uₙ)</div>
+                <div class="my-1.5 bg-pink-50 rounded-xl py-2 px-3 text-center font-bold text-sm sm:text-base text-rose-900 border border-pink-200">
+                  Uₙ = a + (n − 1)b
+                </div>
+                <p class="text-[11px] text-rose-700/80">a = suku pertama (U₁), n = nomor suku ke-n.</p>
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-amber-50/90 to-pink-50/90 border-2 border-amber-200/80 rounded-2xl p-3.5">
+              <div class="text-xs font-extrabold text-amber-800 uppercase mb-1.5">3. Jumlah n Suku Pertama Deret Aritmetika (Sₙ)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-center">
+                <div class="bg-white rounded-xl py-2.5 px-3 border border-amber-200 font-bold text-sm sm:text-base text-rose-900">
+                  Sₙ = ⁿ⁄₂ (2a + (n − 1)b)
+                </div>
+                <div class="bg-white rounded-xl py-2.5 px-3 border border-amber-200 font-bold text-sm sm:text-base text-rose-900">
+                  Sₙ = ⁿ⁄₂ (a + Uₙ)
+                </div>
+              </div>
+              <p class="text-[11px] text-rose-800/80 mt-2">
+                💡 Gunakan rumus kedua jika nilai suku pertama (<strong>a</strong>) dan suku terakhir (<strong>Uₙ</strong>) sudah diketahui.
+              </p>
+            </div>
+          </div>
+        `;
+      } else if (state.materiTab === 'geometri') {
+        bodyHTML = `
+          <div class="space-y-3">
+            <div class="bg-rose-50/90 border border-rose-200 rounded-2xl p-3.5">
+              <div class="text-xs font-extrabold text-rose-600 uppercase tracking-wide mb-1">B. Barisan & Deret Geometri</div>
+              <p class="text-xs sm:text-sm text-rose-900/85 leading-relaxed">
+                Barisan geometri adalah barisan bilangan dengan perbandingan (<strong>rasio</strong>) antara dua suku berurutan yang selalu tetap.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="bg-white border-2 border-pink-200 rounded-2xl p-3">
+                <div class="text-[11px] font-extrabold text-pink-600 uppercase">1. Rasio (r) & Suku ke-n (Uₙ)</div>
+                <div class="my-1.5 bg-pink-50 rounded-xl py-2 px-2.5 text-center font-bold text-xs sm:text-sm text-rose-900 border border-pink-200 space-y-1">
+                  <div>r = Uₙ / Uₙ₋₁</div>
+                  <div class="border-t border-pink-200 pt-1">Uₙ = a · rⁿ⁻¹</div>
+                </div>
+              </div>
+
+              <div class="bg-white border-2 border-pink-200 rounded-2xl p-3">
+                <div class="text-[11px] font-extrabold text-pink-600 uppercase">2. Jumlah n Suku Pertama (Sₙ)</div>
+                <div class="my-1.5 bg-pink-50 rounded-xl py-2 px-2.5 text-center font-bold text-xs sm:text-sm text-rose-900 border border-pink-200 space-y-1">
+                  <div>Sₙ = a(rⁿ − 1) / (r − 1) &nbsp;<span class="text-[10px] font-normal">(r &gt; 1)</span></div>
+                  <div class="border-t border-pink-200 pt-1">Sₙ = a(1 − rⁿ) / (1 − r) &nbsp;<span class="text-[10px] font-normal">(r &lt; 1)</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Deret Geometri Tak Hingga -->
+            <div class="bg-gradient-to-r from-purple-50/90 to-pink-50/90 border-2 border-purple-200 rounded-2xl p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+                <span class="text-xs font-extrabold text-purple-800 uppercase">3. Deret Geometri Tak Hingga Konvergen</span>
+                <span class="bg-purple-200/80 text-purple-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full">Syarat: −1 &lt; r &lt; 1</span>
+              </div>
+              <div class="bg-white rounded-xl py-2.5 px-4 text-center font-bold text-base sm:text-lg text-purple-950 border border-purple-200 shadow-2xs">
+                S∞ = a / (1 − r)
+              </div>
+              <p class="text-[11px] text-purple-900/80 mt-1.5">
+                Sering digunakan untuk menghitung <strong>panjang total lintasan bola memantul</strong> sampai berhenti.
+              </p>
+            </div>
+          </div>
+        `;
+      } else {
+        // C. CONTOH SOAL INTERAKTIF BERTAHAP
+        const steps1 = [
+          "Langkah 1: Identifikasi suku pertama a = 4 dan beda b = 9 − 4 = 5.",
+          "Langkah 2: Hitung suku ke-15 → U₁₅ = a + 14b = 4 + 14(5) = 4 + 70 = 74.",
+          "Langkah 3: Hitung jumlah 10 suku pertama → S₁₀ = 10/2 · (2(4) + 9(5)) = 5 · (8 + 45) = 5 · 53 = 265. ✨"
+        ];
+
+        const steps2 = [
+          "Langkah 1: Lintasan turun membentuk deret tak hingga dengan a = 12 m dan r = ¾ → S_turun = 12 / (1 − ¾) = 12 / (¼) = 48 m.",
+          "Langkah 2: Lintasan naik (pantulan pertama = 12 × ¾ = 9 m) membentuk deret tak hingga dengan a = 9 m dan r = ¾ → S_naik = 9 / (1 − ¾) = 9 / (¼) = 36 m.",
+          "Langkah 3: Panjang seluruh lintasan = S_turun + S_naik = 48 m + 36 m = 84 meter. ✨"
+        ];
+
+        bodyHTML = `
+          <div class="space-y-3">
+            <!-- Contoh Soal 1 (Aritmetika) -->
+            <div class="bg-pink-50/90 border-2 border-pink-200 rounded-2xl p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="bg-pink-200 text-rose-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">Contoh Soal 1 • Aritmetika</span>
+                ${state.contoh1Step > 0 ? `<button onclick="resetContoh(1)" class="text-[11px] font-bold text-rose-600 underline">Ulangi</button>` : ''}
+              </div>
+              <p class="font-bold text-xs sm:text-sm text-rose-950 leading-snug">
+                Diketahui barisan aritmetika <span class="text-pink-600">4, 9, 14, 19, ...</span> Tentukan <strong>suku ke-15</strong> dan <strong>jumlah 10 suku pertama</strong>!
+              </p>
+
+              <div class="space-y-1.5 mt-2">
+                ${steps1.slice(0, state.contoh1Step).map((s, idx) => `
+                  <div class="bg-white border border-pink-200 rounded-xl p-2 text-xs sm:text-sm text-rose-900 animate-pop">
+                    ${idx === 2 ? `<strong class="text-rose-700">${s}</strong>` : s}
+                  </div>
+                `).join('')}
+              </div>
+
+              ${state.contoh1Step < 3 ? `
+                <button onclick="advanceContoh(1)" class="btn-coquette mt-2.5 bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                  <span>🎀</span>
+                  <span>${state.contoh1Step === 0 ? 'Buka Pembahasan Bertahap' : `Lihat Langkah ${state.contoh1Step + 1} / 3`}</span>
+                </button>
+              ` : ''}
+            </div>
+
+            <!-- Contoh Soal 2 (Geometri Tak Hingga) -->
+            <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="bg-amber-200 text-amber-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">Contoh Soal 2 • Geometri Tak Hingga</span>
+                ${state.contoh2Step > 0 ? `<button onclick="resetContoh(2)" class="text-[11px] font-bold text-amber-800 underline">Ulangi</button>` : ''}
+              </div>
+              <p class="font-bold text-xs sm:text-sm text-rose-950 leading-snug">
+                Sebuah bola dijatuhkan dari ketinggian <span class="text-rose-600">12 meter</span> dan memantul kembali setinggi <span class="text-rose-600">¾</span> dari tinggi sebelumnya. Tentukan panjang seluruh lintasan bola sampai berhenti!
+              </p>
+
+              <div class="space-y-1.5 mt-2">
+                ${steps2.slice(0, state.contoh2Step).map((s, idx) => `
+                  <div class="bg-white border border-amber-200 rounded-xl p-2 text-xs sm:text-sm text-rose-900 animate-pop">
+                    ${idx === 2 ? `<strong class="text-rose-700">${s}</strong>` : s}
+                  </div>
+                `).join('')}
+              </div>
+
+              ${state.contoh2Step < 3 ? `
+                <button onclick="advanceContoh(2)" class="btn-coquette mt-2.5 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                  <span>✨</span>
+                  <span>${state.contoh2Step === 0 ? 'Buka Pembahasan Bertahap' : `Lihat Langkah ${state.contoh2Step + 1} / 3`}</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="stage-layout animate-pop">
+          <!-- Kolom Kiri / Atas: Kartu Catatan Materi -->
+          <aside class="mascot-card coquette-card bg-gradient-to-br from-rose-50 via-pink-50 to-purple-50/60 rounded-3xl">
+            <div class="ribbon-emblem-box animate-ribbon">
+              ${getCoquetteEmblemSVG('bow')}
+            </div>
+            <div class="flex-1 min-w-0">
+              <span class="inline-block bg-rose-200/80 text-rose-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1">
+                📖 Ribbon Notes
+              </span>
+              <div class="bg-white/95 border border-pink-200 rounded-2xl p-2.5 sm:p-3 text-xs sm:text-sm font-medium text-rose-900 shadow-2xs">
+                "Pilih sub-materi <strong>Aritmetika</strong>, <strong>Geometri</strong>, atau klik <strong>Contoh Soal</strong> untuk melihat langkah penyelesaiannya!"
+              </div>
+            </div>
+          </aside>
+
+          <!-- Kolom Kanan / Bawah: Papan Rumus & Contoh Soal -->
+          <section class="content-card coquette-card rounded-3xl p-3.5 sm:p-5">
+            <!-- Tab Navigasi Materi -->
+            <div class="grid grid-cols-3 gap-1.5 pb-2.5 lace-divider shrink-0">
+              ${tabs.map(t => `
+                <button onclick="setMateriTab('${t.id}')" class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition flex items-center justify-center gap-1 ${
+                  state.materiTab === t.id
+                    ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-2xs'
+                    : 'bg-pink-50 text-rose-800 hover:bg-pink-100 border border-pink-200/70'
+                }">
+                  <span>${t.icon}</span>
+                  <span class="truncate">${t.label}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="custom-scroll flex-1 py-3">
+              ${bodyHTML}
+            </div>
+
+            <div class="pt-2.5 border-t border-pink-100 flex items-center justify-between gap-2 shrink-0">
+              <button onclick="goToScreen('pos1')" class="btn-coquette bg-pink-50 hover:bg-pink-100 text-rose-700 border border-pink-200 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
+                ← Tujuan
+              </button>
+              <button onclick="goToScreen('pos3')" class="btn-coquette bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-xl flex items-center gap-1.5">
+                <span>Mulai 5 Latihan Soal</span>
+                <span>✨ →</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // POS 3: 5 LATIHAN SOAL INTERAKTIF
+    // -------------------------------------------------------------------------
+    function chooseOption(optIdx) {
+      const idx = state.quizIndex;
+      if (state.quizLocked[idx]) return;
+
+      const q = quizQuestions[idx];
+      state.quizAnswers[idx] = optIdx;
+      state.quizLocked[idx] = true;
+
+      if (optIdx === q.correct) {
+        state.score += 20;
+        state.quizBadgeState = 'correct';
+        playChime('correct');
+        launchCoquettePetals();
+        showToast('Sempurna! +20 Ribbon Points 🎀');
+      } else {
+        if (state.lives > 0) state.lives -= 1;
+        state.quizBadgeState = 'wrong';
+        playChime('wrong');
+        showToast('Belum tepat, yuk cek pembahasan mutiaranya!');
+      }
+
+      updateHUD();
+      renderStage();
+    }
+
+    function goToQuizQuestion(newIdx) {
+      playChime('click');
+      state.quizIndex = newIdx;
+      const ans = state.quizAnswers[newIdx];
+      if (ans === null) state.quizBadgeState = 'neutral';
+      else if (ans === quizQuestions[newIdx].correct) state.quizBadgeState = 'correct';
+      else state.quizBadgeState = 'wrong';
+      renderStage();
+    }
+
+    function renderPos3Quiz() {
+      const idx = state.quizIndex;
+      const q = quizQuestions[idx];
+      const userAns = state.quizAnswers[idx];
+      const isLocked = state.quizLocked[idx];
+      const allDone = state.quizLocked.every(Boolean);
+
+      let emblemVariant = 'pearl';
+      let badgeTitle = '✨ Ribbon Challenge';
+      let messageText = `"Soal #${q.id}: Tentukan apakah pola termasuk aritmetika atau geometri, lalu pilih jawaban yang paling tepat!"`;
+
+      if (isLocked) {
+        if (userAns === q.correct) {
+          emblemVariant = 'celebrate';
+          badgeTitle = '🎀 Jawaban Tepat!';
+          messageText = `"Luar biasa! Kamu meraih +20 Ribbon Points. Simak ringkasan langkahnya untuk memperkuat pemahamanmu!"`;
+        } else {
+          emblemVariant = 'blush';
+          badgeTitle = '🌸 Coba Cermati Lagi';
+          messageText = `"Jangan berkecil hati! 1 hati berkurang, baca pembahasan singkat di bawah agar soal berikutnya tepat sasaran."`;
+        }
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+
+      return `
+        <div class="stage-layout animate-pop">
+          <!-- Kolom Kiri / Atas: Umpan Balik Coquette -->
+          <aside class="mascot-card coquette-card bg-gradient-to-br from-pink-50 via-amber-50/50 to-rose-50 rounded-3xl">
+            <div class="ribbon-emblem-box animate-ribbon">
+              ${getCoquetteEmblemSVG(emblemVariant)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <span class="inline-block bg-pink-200/80 text-rose-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1">
+                ${badgeTitle}
+              </span>
+              <div class="bg-white/95 border border-pink-200 rounded-2xl p-2.5 sm:p-3 text-xs sm:text-sm font-medium text-rose-900 shadow-2xs">
+                ${messageText}
+              </div>
+            </div>
+          </aside>
+
+          <!-- Kolom Kanan / Bawah: Papan 5 Latihan Soal -->
+          <section class="content-card coquette-card rounded-3xl p-3.5 sm:p-5">
+            <!-- Navigasi Nomor Soal 1 - 5 -->
+            <div class="flex items-center justify-between gap-2 pb-2.5 lace-divider shrink-0">
+              <div class="flex items-center gap-1.5">
+                ${quizQuestions.map((item, i) => {
+                  let pillStyle = 'bg-pink-50 text-rose-700 border-pink-200';
+                  if (i === idx) {
+                    pillStyle = 'bg-rose-500 text-white border-rose-600 scale-105 shadow-2xs';
+                  } else if (state.quizLocked[i]) {
+                    pillStyle = state.quizAnswers[i] === item.correct
+                      ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                      : 'bg-rose-100 text-rose-800 border-rose-300';
+                  }
+                  return `
+                    <button onclick="goToQuizQuestion(${i})" class="w-8 h-8 rounded-xl border font-bold text-xs transition ${pillStyle}">
+                      ${i + 1}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <span class="text-[11px] font-extrabold bg-pink-100 text-rose-800 border border-pink-200 px-2.5 py-1 rounded-full truncate">
+                ${q.category}
+              </span>
+            </div>
+
+            <!-- Pertanyaan & Opsi Pilihan Ganda -->
+            <div class="custom-scroll flex-1 py-3 space-y-3">
+              <div class="bg-gradient-to-r from-pink-50 to-amber-50/60 border border-pink-200 rounded-2xl p-3.5">
+                <div class="text-[11px] font-extrabold text-pink-600 uppercase mb-1">Latihan Soal ${q.id} dari 5</div>
+                <p class="font-bold text-sm sm:text-base text-rose-950 leading-snug">${q.question}</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${q.options.map((opt, optIdx) => {
+                  let cardStyle = 'bg-white hover:bg-pink-50/90 border-pink-200 text-rose-950';
+                  let badgeStyle = 'bg-pink-100 text-rose-700';
+
+                  if (isLocked) {
+                    if (optIdx === q.correct) {
+                      cardStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-200';
+                      badgeStyle = 'bg-emerald-500 text-white';
+                    } else if (optIdx === userAns) {
+                      cardStyle = 'bg-rose-50 border-rose-500 text-rose-950';
+                      badgeStyle = 'bg-rose-500 text-white';
+                    } else {
+                      cardStyle = 'bg-gray-50/80 border-gray-200 text-gray-400 opacity-70';
+                      badgeStyle = 'bg-gray-200 text-gray-500';
+                    }
+                  }
+
+                  return `
+                    <button onclick="chooseOption(${optIdx})" ${isLocked ? 'disabled' : ''} class="btn-coquette border-2 ${cardStyle} rounded-2xl p-3 text-left flex items-center gap-3">
+                      <span class="w-8 h-8 rounded-full ${badgeStyle} font-coquette font-bold text-sm flex items-center justify-center shrink-0">
+                        ${letters[optIdx]}
+                      </span>
+                      <span class="font-bold text-sm sm:text-base">${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Pembahasan Singkat Otomatis -->
+              ${isLocked ? `
+                <div class="bg-amber-50/95 border-2 border-amber-200 rounded-2xl p-3 animate-pop">
+                  <div class="text-xs font-extrabold text-amber-800 flex items-center gap-1.5 mb-1">
+                    <span>🎀</span>
+                    <span>Pembahasan Singkat:</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-rose-950/90 leading-relaxed">${q.explanation}</p>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Navigasi Bawah Soal -->
+            <div class="pt-2.5 border-t border-pink-100 flex items-center justify-between gap-2 shrink-0">
+              <button onclick="${idx > 0 ? `goToQuizQuestion(${idx - 1})` : `goToScreen('pos2')`}" class="btn-coquette bg-pink-50 hover:bg-pink-100 text-rose-700 border border-pink-200 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
+                ${idx > 0 ? '← Soal Sebelumnya' : '← Materi'}
+              </button>
+
+              ${idx < quizQuestions.length - 1 ? `
+                <button onclick="goToQuizQuestion(${idx + 1})" class="btn-coquette bg-pink-500 hover:bg-pink-600 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-xl">
+                  Soal Berikutnya →
+                </button>
+              ` : `
+                <button onclick="goToScreen('pos4')" class="btn-coquette bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-xl flex items-center gap-1.5">
+                  <span>${allDone ? 'Lanjut Refleksi Akhir' : 'Ke Pos Refleksi'}</span>
+                  <span>💌 →</span>
+                </button>
+              `}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // POS 4: REFLEKSI PEMBELAJARAN & RINGKASAN AKHIR
+    // -------------------------------------------------------------------------
+    function selectReflectionMood(moodId) {
+      playChime('sparkle');
+      state.reflectionMood = moodId;
+      renderStage();
+    }
+
+    function saveReflection(e) {
+      e.preventDefault();
+      state.refEasy = document.getElementById('ref-easy').value.trim() || 'Menentukan suku ke-n pada barisan aritmetika dan geometri.';
+      state.refHard = document.getElementById('ref-hard').value.trim() || 'Menyelesaikan soal cerita deret geometri tak hingga.';
+      state.refGoal = document.getElementById('ref-goal').value.trim() || 'Berlatih mengerjakan variasi soal deret secara rutin.';
+      state.reflectionDone = true;
+      playChime('correct');
+      launchCoquettePetals();
+      showToast('Refleksi tersimpan! Kamu menyelesaikan seluruh petualangan 🎀');
+      renderStage();
+    }
+
+    function resetGame() {
+      playChime('sparkle');
+      state.lives = 5;
+      state.score = 0;
+      state.materiTab = 'aritmetika';
+      state.contoh1Step = 0;
+      state.contoh2Step = 0;
+      state.quizIndex = 0;
+      state.quizAnswers = [null, null, null, null, null];
+      state.quizLocked = [false, false, false, false, false];
+      state.quizBadgeState = 'neutral';
+      state.reflectionMood = 'master';
+      state.refEasy = '';
+      state.refHard = '';
+      state.refGoal = '';
+      state.reflectionDone = false;
+      state.screen = 'home';
+      updateHUD();
+      renderStage();
+      showToast('Skor & nyawa di-reset. Selamat belajar kembali ✨');
+    }
+
+    function renderPos4Refleksi() {
+      const moods = [
+        {
+          id: 'master',
+          title: 'Ribbon Master',
+          subtitle: 'Sangat Paham',
+          icon: '🎀',
+          emblem: 'celebrate'
+        },
+        {
+          id: 'learner',
+          title: 'Pearl Learner',
+          subtitle: 'Cukup Paham, Perlu Latihan',
+          icon: '🤍',
+          emblem: 'pearl'
+        },
+        {
+          id: 'beginner',
+          title: 'Blush Beginner',
+          subtitle: 'Masih Butuh Bimbingan',
+          icon: '🌸',
+          emblem: 'blush'
+        }
+      ];
+
+      const activeMood = moods.find(m => m.id === state.reflectionMood) || moods[0];
+      const correctCount = state.quizAnswers.filter((ans, i) => ans === quizQuestions[i].correct).length;
+
+      return `
+        <div class="stage-layout animate-pop">
+          <!-- Kolom Kiri / Atas: Kartu Jurnal Refleksi -->
+          <aside class="mascot-card coquette-card bg-gradient-to-br from-pink-50 via-rose-50 to-amber-50/70 rounded-3xl">
+            <div class="ribbon-emblem-box animate-ribbon">
+              ${getCoquetteEmblemSVG(activeMood.emblem)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <span class="inline-block bg-pink-200/80 text-rose-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1">
+                💌 Pearl Reflection
+              </span>
+              <div class="bg-white/95 border border-pink-200 rounded-2xl p-2.5 sm:p-3 text-xs sm:text-sm font-medium text-rose-900 shadow-2xs">
+                ${state.reflectionDone
+                  ? `"Terima kasih telah menuliskan refleksi belajarmu! Kartu pencapaian di samping siap kamu simpan sebagai bukti belajar."`
+                  : `"Pilih status pemahamanmu hari ini dan tuliskan catatan refleksi singkat sebelum melihat kartu pencapaian akhir!"`}
+              </div>
+            </div>
+          </aside>
+
+          <!-- Kolom Kanan / Bawah: Form Refleksi atau Kartu Hasil Akhir -->
+          <section class="content-card coquette-card rounded-3xl p-3.5 sm:p-5">
+            ${!state.reflectionDone ? `
+              <div class="pb-2 lace-divider shrink-0">
+                <span class="text-[11px] font-extrabold text-pink-500 uppercase tracking-wider">Pos 4 • Evaluasi Diri</span>
+                <h2 class="font-coquette text-xl sm:text-2xl font-bold text-rose-900">Refleksi Pembelajaran</h2>
+              </div>
+
+              <form onsubmit="saveReflection(event)" class="custom-scroll flex-1 py-3 space-y-3">
+                <!-- Pilihan Status Pemahaman Coquette -->
+                <div>
+                  <label class="block text-xs font-extrabold text-rose-900 mb-1.5">1. Pilih Status Pemahamanmu Hari Ini:</label>
+                  <div class="grid grid-cols-3 gap-2">
+                    ${moods.map(m => `
+                      <button type="button" onclick="selectReflectionMood('${m.id}')" class="btn-coquette border-2 rounded-2xl p-2.5 flex flex-col items-center text-center ${
+                        state.reflectionMood === m.id
+                          ? 'bg-pink-50 border-pink-500 ring-2 ring-pink-200'
+                          : 'bg-white border-pink-200 hover:bg-pink-50/40'
+                      }">
+                        <span class="text-xl sm:text-2xl mb-1">${m.icon}</span>
+                        <div class="font-coquette font-bold text-xs sm:text-sm text-rose-900">${m.title}</div>
+                        <div class="text-[10px] font-semibold text-pink-600 leading-tight mt-0.5">${m.subtitle}</div>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label for="ref-easy" class="block text-xs font-extrabold text-rose-900 mb-1">2. Bagian materi barisan & deret mana yang paling mudah dipahami?</label>
+                  <input id="ref-easy" type="text" value="${state.refEasy}" placeholder="Contoh: Mencari suku ke-n barisan aritmetika dengan rumus Un..." class="w-full border-2 border-pink-200 focus:border-pink-400 focus:outline-none rounded-xl px-3 py-2 text-xs sm:text-sm bg-pink-50/25 text-rose-950" />
+                </div>
+
+                <div>
+                  <label for="ref-hard" class="block text-xs font-extrabold text-rose-900 mb-1">3. Bagian mana yang masih perlu dilatih lebih lanjut?</label>
+                  <input id="ref-hard" type="text" value="${state.refHard}" placeholder="Contoh: Membedakan rumus Sn geometri untuk r > 1 dan r < 1..." class="w-full border-2 border-pink-200 focus:border-pink-400 focus:outline-none rounded-xl px-3 py-2 text-xs sm:text-sm bg-pink-50/25 text-rose-950" />
+                </div>
+
+                <div>
+                  <label for="ref-goal" class="block text-xs font-extrabold text-rose-900 mb-1">4. Apa target belajar berikutnya agar makin mahir?</label>
+                  <input id="ref-goal" type="text" value="${state.refGoal}" placeholder="Contoh: Mengerjakan latihan soal cerita barisan & deret setiap minggu..." class="w-full border-2 border-pink-200 focus:border-pink-400 focus:outline-none rounded-xl px-3 py-2 text-xs sm:text-sm bg-pink-50/25 text-rose-950" />
+                </div>
+
+                <div class="pt-1 flex items-center justify-between gap-2">
+                  <button type="button" onclick="goToScreen('pos3')" class="btn-coquette bg-pink-50 hover:bg-pink-100 text-rose-700 border border-pink-200 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
+                    ← Kembali ke Soal
+                  </button>
+                  <button type="submit" class="btn-coquette bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-xl flex items-center gap-1.5">
+                    <span>Simpan & Lihat Ringkasan</span>
+                    <span>🎀</span>
+                  </button>
+                </div>
+              </form>
+            ` : `
+              <!-- KARTU HASIL AKHIR & RINGKASAN REFLEKSI -->
+              <div class="custom-scroll flex-1 py-1 space-y-3">
+                <div class="bg-gradient-to-br from-pink-50 via-white to-amber-50/80 border-2 border-pink-300 rounded-2xl p-4 text-center">
+                  <span class="inline-block bg-pink-200/80 text-rose-900 text-[10px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full mb-1">
+                    🎀 Coquette Achievement Card
+                  </span>
+                  <h2 class="font-coquette text-xl sm:text-2xl font-bold text-rose-900">Petualangan Barisan & Deret Selesai!</h2>
+
+                  <!-- Statistik Skor & Jawaban -->
+                  <div class="grid grid-cols-3 gap-2 my-3">
+                    <div class="bg-white border border-pink-200 rounded-xl p-2 shadow-2xs">
+                      <div class="text-[11px] font-bold text-rose-500">Ribbon Points</div>
+                      <div class="font-bold text-base sm:text-xl text-rose-700">🎀 ${state.score}</div>
+                    </div>
+                    <div class="bg-white border border-emerald-200 rounded-xl p-2 shadow-2xs">
+                      <div class="text-[11px] font-bold text-emerald-600">Jawaban Benar</div>
+                      <div class="font-bold text-base sm:text-xl text-emerald-700">${correctCount} / 5</div>
+                    </div>
+                    <div class="bg-white border border-rose-200 rounded-xl p-2 shadow-2xs">
+                      <div class="text-[11px] font-bold text-rose-500">Sisa Hati</div>
+                      <div class="font-bold text-base sm:text-xl text-rose-600">🩷 ${state.lives}/${state.maxLives}</div>
+                    </div>
+                  </div>
+
+                  <!-- Ringkasan Status & Catatan Siswa -->
+                  <div class="bg-white/95 border border-pink-200 rounded-xl p-3 text-left space-y-1.5 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2 pb-1.5 border-b border-pink-100">
+                      <span class="text-xl">${activeMood.icon}</span>
+                      <div>
+                        <div class="text-[10px] font-bold uppercase text-rose-400">Status Pemahaman</div>
+                        <div class="font-coquette font-bold text-rose-800">${activeMood.title} — ${activeMood.subtitle}</div>
+                      </div>
+                    </div>
+                    <div><strong class="text-rose-900">• Paling Dipahami:</strong> <span class="text-rose-800/85">${state.refEasy}</span></div>
+                    <div><strong class="text-rose-900">• Perlu Dilatih:</strong> <span class="text-rose-800/85">${state.refHard}</span></div>
+                    <div><strong class="text-rose-900">• Target Belajar:</strong> <span class="text-rose-800/85">${state.refGoal}</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-2.5 border-t border-pink-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <button onclick="state.reflectionDone = false; renderStage();" class="btn-coquette bg-pink-50 hover:bg-pink-100 text-rose-700 border border-pink-200 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
+                  ✏️ Edit Refleksi
+                </button>
+                <button onclick="resetGame()" class="btn-coquette bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-xl flex items-center gap-1.5">
+                  <span>🕊️ Main Ulang Game</span>
+                </button>
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. INISIALISASI APLIKASI
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHUD();
+      renderStage();
+    });
+  </script>
+</body>
+</html>
